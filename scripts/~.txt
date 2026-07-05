@@ -1,0 +1,5 @@
+to setup all modules mentioned in pyproject.toml, run: 
+..\venv\Scripts\pip install  -e .
+Це встановить пакет в "editable" режимі ('-e'), 
+а це означає, що файли з кодом будуть скопійовані до venv\Lib\site-packages
+і при наступних перевстановленнях будуть використовуватися саме вони!

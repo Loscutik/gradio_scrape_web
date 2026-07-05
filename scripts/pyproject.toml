@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name='youtube_downloader'
+version='0.1.2'
+dependencies=[
+    'Click',
+    'yt_dlp',
+]
+
+[tool.setuptools]
+py-modules=['youtube_downloader']
+
+[project.scripts]
+yt_dld = 'youtube_downloader:download_video'
