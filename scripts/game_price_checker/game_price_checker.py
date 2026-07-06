@@ -1,11 +1,6 @@
 # Use scrape.do API to fetch the page content. Check liimigs at https://dashboard.scrape.do/overview (4pidpysok)
-# TODO : CHANGE all buttons functions to work with the new structure (strat with check all, then check_game)
-## додавати нові поля
-### іншу структуру для зберігання блоків інтерфейсу, подібно до зберігання завантаженої інформації. 
+# TODO : 
 ## видаляти блоки
-### використати класи замість створення рядків з HTML чи markdown
-
-### для кнопок  видалення та додавання - на початку збирати інформацію з блоків та зберігати її в статусі. 
 
 from pathlib import Path
 import gradio as gr
