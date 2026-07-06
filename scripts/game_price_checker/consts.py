@@ -5,7 +5,7 @@ Hobymonster="hobymonster"
 Octopus="octopus"
 
 U_game_name = "Назва гри"
-store_name_ukr = {
+U_stores_names = {
     Lelekan: "Лелекан",
     Gavial: "Ґавіал",
     Hobymonster: "Хобімонстр",

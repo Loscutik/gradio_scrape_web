@@ -18,7 +18,7 @@ def load_urls():
                                     Field_Promo: None
                                 }
                 try:
-                    game_info_block[Field_Url] = row[store_name_ukr[store_name]]
+                    game_info_block[Field_Url] = row[U_stores_names[store_name]]
                     if up_urlparse(game_info_block[Field_Url]).netloc != Store_Urls[store_name]:
                         game_info_block[Field_Url] = ''
                 except KeyError:
@@ -30,20 +30,28 @@ def load_urls():
     return info_blocks
 
 
-def save_to_csv(data, fieldnames, filename="results.csv"):
+def save_to_csv(data, fieldnames, filename="results.csv", backup=True):
+    path = Path(__file__).parent / filename
+    ###
+    print(path.resolve())
+
+    if path.exists():
+        path.rename(path.with_suffix(path.suffix + ".bkp"))
+        
     with open(Path(__file__).parent / filename, "w", newline="", encoding="utf-8") as f:
         writer = csv.DictWriter(f, fieldnames=fieldnames)
         writer.writeheader()
         writer.writerows(data)
 
 
-def style_text(text: str, title_level: int=3, coursive: bool=True, bold: bool = False, capitalize: bool=True) -> str:
-    asterix_level = int(coursive) + 2*int(bold)
-    t=text.capitalize() if capitalize else text
-    return f"{'#'*title_level} {'*'*asterix_level}{t}{'*'*asterix_level}"
+# def style_text(text: str, title_level: int=3, coursive: bool=True, bold: bool = False, capitalize: bool=True) -> str:
+#     asterix_level = int(coursive) + 2*int(bold)
+#     t=text.capitalize() if capitalize else text
+#     return f"{'#'*title_level} {'*'*asterix_level}{t}{'*'*asterix_level}"
 
 
-
-style_price = lambda x: f'{x} грн.' if isinstance(x,(float, int)) else x
-style_availability = lambda x: "✅" if x else "❌" if x is not None else ""
-style_promo = lambda x: "🔥" if x else ""
+Style_Methods = {
+    Field_Price: lambda x: f'{x} грн.' if isinstance(x,(float, int)) else x,
+    Field_Availability: lambda x: "✅" if x else "❌" if x is not None else "",
+    Field_Promo: lambda x: "🔥" if x else "",
+}
