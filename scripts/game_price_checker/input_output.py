@@ -32,8 +32,6 @@ def load_urls():
 
 def save_to_csv(data, fieldnames, filename="results.csv", backup=True):
     path = Path(__file__).parent / filename
-    ###
-    print(path.resolve())
 
     if path.exists():
         path.rename(path.with_suffix(path.suffix + ".bkp"))

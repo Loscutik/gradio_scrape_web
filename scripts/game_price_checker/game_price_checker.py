@@ -1,6 +1,4 @@
 # Use scrape.do API to fetch the page content. Check liimigs at https://dashboard.scrape.do/overview (4pidpysok)
-# TODO : 
-## видаляти блоки
 
 from pathlib import Path
 import gradio as gr
@@ -23,29 +21,29 @@ def validate_game_names(checking_name: str, gotten_name: str, url: str):
             gr.Warning(f'⚠️ Назва гри за посиланням "{url}" не відповідає назві, що перевіряється \n\n Назва за посиланням: \n\n {gotten_name} \n\n Перевіряється: \n\n {checking_name}', duration=15)
 
 loaded_urls = load_urls()
+
+Supported_Store_Names = PARSERS.keys()
+
 Output_Fields = [Field_Price, Field_Availability, Field_Promo] 
 for store_blocks in loaded_urls.values():
     for store_block in store_blocks:
         for key in Output_Fields:
             store_block[key] = Style_Methods[key](store_block[key])
 
-loaded_urls = {k: v for k,v  in list(loaded_urls.items())[:3]} ### temporary
-Supported_Store_Names = PARSERS.keys()
-
 css = """
 .found_info span {font-size: 24px !important;}
+.found_info p {color: sienna;}
 .store_name span {font-size: 24px !important;
-             font-style:italic;}
+                  font-style:italic;}
+.store_name p    {color: sienna;}
+.game_name       {background-color: sandybrown;}
+.store_line      {background-color: transparent;}
 
 """
-# def style_store_name_from_url(url: str|None=None) -> str:
-#     if url is None or url[:6]!='https:':
-#         return 'Заповніть поле "Посилання на сторінку"'
-#     else: 
-#         return style_text(get_store_name_from_url(url))
 
+# loaded_urls = {k: v for k,v  in list(loaded_urls.items())[:3]} ### temporary
 
-def create_game_info_block(stores_info_blocks, game_name, i):
+def create_game_info_block(stores_info_blocks: list[dict[str,str|bool]], game_name:str)->tuple[gr.Component, list[gr.Component], gr.Component]:
     """
     stores_info_blocks containes all valide stores (and only them) names and appropriate urls
 
@@ -62,38 +60,39 @@ def create_game_info_block(stores_info_blocks, game_name, i):
     """
     gr_stores_info_blocks =[]
 
-    with gr.Row(variant="compact", key=f"game_name_block_{i}"):
-        gr_game_name = gr.Textbox(value=game_name, label=U_game_name, buttons=["copy"], scale=3, key=f"game_name_{i}")
-        with gr.Column(variant="compact", scale=1, key=f"game_buttons_block_{i}"):
-            btn_check = gr.Button("Перевірити", scale=1, variant='primary', size='md', key=f"chk_btn_{i}")
-            btn_remove = gr.Button("Видалити", scale=1, variant='stop', size='md', key=f"rmv_btn_{i}")
+    with gr.Row(variant="compact"):
+        gr_game_name = gr.Textbox(value=game_name, label=U_game_name, buttons=["copy"], scale=3, interactive=True, elem_classes='game_name')
+        with gr.Column(variant="compact", scale=1):
+            btn_check = gr.Button("Перевірити", scale=1, variant='primary', size='md')
+            btn_remove_game = gr.Button("Видалити", scale=1, variant='stop', size='md')
         
     for store_info_block in stores_info_blocks: # stores_info_blocks is a list of dicts
         gr_store_info_block = {}
         store_name = store_info_block[Field_Store]
-        with gr.Row(variant="compact", key=f"store_block_{store_info_block}_{i}"):
-            gr_store_info_block[Field_Store] = gr.Markdown(value=store_name, key=f"{store_name}_{i}", elem_classes="store_name", min_width=200)
+        with gr.Row(variant="compact", elem_classes='store_line'):
+            gr_store = gr.Markdown(value=store_name, elem_classes="store_name", min_width=200)
+            gr_store_info_block[Field_Store] = gr_store
             for key in Output_Fields:
-                gr_store_info_block[key] = gr.Markdown(value=store_info_block[key], key=f"{key}_{store_name}_{i}", elem_classes="found_info")
-            # ці 3 рядки тепер в циклі gr_store_info_block[Field_Price] = gr.Markdown(value=store_info_block[Field_Price], key=f"price_{store_name}_{i}", elem_classes="found_info")
-            # gr_store_info_block[Field_Availability] = gr.Markdown(value=store_info_block[Field_Availability], key=f"avlb_{store_name}_{i}", elem_classes="found_info")
-            # gr_store_info_block[Field_Promo] = gr.Markdown(value=store_info_block[Field_Promo], key=f"promo_{store_name}_{i}", elem_classes="found_info")
+                gr_store_info_block[key] = gr.Markdown(value=store_info_block[key], elem_classes="found_info")
 
-        btn_goto = gr.Button("☞", scale=1, variant="secondary", size="sm", min_width=20, key=f"goto_btn_{store_name}_{i}")
-        gr_url_game_in_store = gr.Textbox(value=store_info_block[Field_Url], label="Посилання на сторінку з грою", interactive=True, buttons=["copy", btn_goto], key=f"url_{store_name}_{i}")
-        gr_url_game_in_store.change(fn=get_store_name_from_url, inputs=gr_url_game_in_store, outputs=gr_store_info_block[Field_Store]) # change the store title Markdown
-
+        btn_goto = gr.Button("☞", scale=1, variant="secondary", size="sm", min_width=20)
+        gr_url_game_in_store = gr.Textbox(value=store_info_block[Field_Url], label="Посилання на сторінку з грою", interactive=True, buttons=["copy", btn_goto])
+        @gr_url_game_in_store.change( inputs=[gr_url_game_in_store, gr_store], outputs=gr_store) # change the store title Markdown
+        def url_to_store_name(url, store_name):
+            if name_from_url:=get_store_name_from_url(url):
+                return name_from_url
+            else:
+                return store_name
         btn_goto.click(inputs=gr_url_game_in_store, js="function(url) { window.open(url, '_blank') }")
 
         gr_store_info_block[Field_Url] = gr_url_game_in_store
 
         gr_stores_info_blocks.append(gr_store_info_block)
 
+
     @btn_check.click(inputs={gr_game_name, *[blk[Field_Url] for blk in gr_stores_info_blocks]}, 
                     outputs=[blk[key] for blk in gr_stores_info_blocks for key in Output_Fields], 
-                    show_progress="minimal",
-                    show_progress_on=gr_game_name,
-                    api_name="check_prices")
+                    show_progress="minimal", show_progress_on=gr_game_name)
     def check_game_prices(inputs: dict) -> dict:
         results = {}
 
@@ -113,56 +112,73 @@ def create_game_info_block(stores_info_blocks, game_name, i):
                 results[gr_info_block[key]] = Style_Methods[key](game_info[key])
         return results
 
-    return gr_game_name,gr_stores_info_blocks
+    
+    return gr_game_name, gr_stores_info_blocks, btn_remove_game
 
 
 with gr.Blocks() as games_prices:
 
     gr_stat_info_blocks = gr.State(loaded_urls)
 
-
     gr.Markdown("## Check game prices")
     @gr.render(inputs=gr_stat_info_blocks)
     def render_game_blocks(stat_info_blocks):
-        gr_games_info ={} # to keep gradio componens used as input and output
-        i=0
+        gr_games_info = {} # to keep gradio componens used as input and output
+        remove_buttons = []
         num_info_blocks = len(stat_info_blocks)
+        
         game_names = list(stat_info_blocks.keys())
-        ###
-        print(f'{list(stat_info_blocks.keys())=}')
+        i=0
         while i < num_info_blocks:
             with gr.Row(key=f"game_block_row_{i}"):
                 j = 0
                 while j < 2:
-                    with gr.Column(variant="default", scale=1, min_width=600, key=f"game_block_col_{i}_{j}"):
+                    with gr.Column(variant="default", scale=1, min_width=600):
                         if i == num_info_blocks: # it is in the Column expression to make all columns be the same width
                             break
+                        
                         game_name = game_names[i]
-                        gr_game_name, gr_stores_game_info = create_game_info_block(stat_info_blocks[game_name], game_name, i)
+                        gr_game_name, gr_stores_game_info, btn_remove_game = create_game_info_block(stat_info_blocks[game_name], game_name)
+                        
                         gr_games_info[gr_game_name]=gr_stores_game_info
+                        remove_buttons.append((btn_remove_game, gr_game_name))
+
                     i += 1
                     j += 1
         
-        # put all components to the corresponding lists to pass them the click listener
+        # put all components to a set to pass them to click listeners
         gr_all_info = {gr_item for gr_stores_info_blocks in gr_games_info.values() for gr_store_info_block in gr_stores_info_blocks for gr_item in gr_store_info_block.values()}
         gr_all_info.update({*gr_games_info.keys()})
+        
+        for btn_remove_game, gr_game_name_remove in remove_buttons:
+            @btn_remove_game.click(inputs=gr_all_info, outputs=gr_stat_info_blocks)
+            def remove_game_block(inputs, gr_remove=gr_game_name_remove):
+                            new_stat_info_blocks = {}
+                            for gr_game_name, gr_stores_info_blocks in gr_games_info.items():
+                                if gr_game_name == gr_remove:
+                                    continue
+                                
+                                if inputs[gr_game_name] in new_stat_info_blocks:
+                                    raise gr.Error("Помилка при спробі видалити гру. Не можу сформувати список список ігор: виявлено 2 гри з однаковими назвами. ")
 
-        btn_add_info_block = gr.Button("Додати гру", key="btn_add")
-        @btn_add_info_block.click(inputs=gr_all_info, outputs=[gr_stat_info_blocks])
+                                new_stat_info_blocks[inputs[gr_game_name]] = [{key: inputs[gr_item] for key, gr_item in gr_info_block.items()} 
+                                                                                for gr_info_block in gr_stores_info_blocks]
+
+                            return new_stat_info_blocks
+           
+
+        @btn_add_info_block.click(inputs=gr_all_info, outputs=gr_stat_info_blocks)
         def add_game_block(inputs):
             game_names=[inputs[gr_game_name] for gr_game_name in gr_games_info.keys() if not inputs[gr_game_name]] # filter out empty game names
-            ###
-            # game_availability=[inputs[blk[Field_Availability]] for gr_stores_game_info in gr_games_info.values() for blk in gr_stores_game_info]
-            # print(f'{game_names=}')
-            # print(f'{game_availability=}')
-
             if game_names:
-                gr.Warning(f'⚠️ Заповніть порежнє поле "Назва гри" ', duration=10)
+                gr.Warning(f'⚠️ щоб додати нову гру, заповніть існуюче порожнє поле "Назва гри"', duration=10)
                 return stat_info_blocks
 
             new_stat_info_blocks = {}
 
             for gr_game_name, gr_stores_info_blocks in gr_games_info.items():
+                if inputs[gr_game_name] in new_stat_info_blocks:
+                    raise gr.Error("Помилка при спробі додати нову гру. Не можу сформувати список список ігор: виявлено 2 гри з однаковими назвами. ")
                 new_stat_info_blocks[inputs[gr_game_name]] = [{key: inputs[gr_item] for key, gr_item in gr_info_block.items()} 
                                                               for gr_info_block in gr_stores_info_blocks]
 
@@ -179,8 +195,6 @@ with gr.Blocks() as games_prices:
                                         ]
             return new_stat_info_blocks
         
-        progress_place = gr.Textbox("  ", show_label=False, container=False, interactive=False, key="progress_place")
-
         @btn_check_all.click(inputs=gr_all_info, 
                              outputs=[gr_block[key] for gr_stores_blocks in gr_games_info.values() for gr_block in gr_stores_blocks for key in Output_Fields],
                              show_progress_on=progress_place)        
@@ -201,12 +215,10 @@ with gr.Blocks() as games_prices:
 
                     for key in Output_Fields:            
                         results[gr_info_block[key]] = Style_Methods[key](game_info[key])
-                    # results[gr_store_info_block[Field_Availability]] = style_availability(game_info[Field_Availability])
-                    # results[gr_store_info_block[Field_Promo]] = style_promo(game_info[Field_Promo])
             return results
         
         @btn_save_urls.click(inputs=gr_all_info)        
-        def save_games_and_urls(inputs): 
+        def save_games_and_urls(inputs) -> None: 
             urls = []
             for gr_game_name, gr_stores_info_blocks in gr_games_info.items():
                 if not inputs[gr_game_name]:
@@ -228,12 +240,12 @@ with gr.Blocks() as games_prices:
                     game_urls[U_stores_names[store_name]] = url
                 urls.append(game_urls)
 
-            filename='games_.csv'
+            filename='games.csv'
             save_to_csv(urls, fieldnames=[U_game_name, *U_stores_names.values()], filename=filename)
             gr.Info(f"Назви ігор та посилання збережено у файлі {filename}")
 
         @btn_save_info.click(inputs=gr_all_info)        
-        def save_info(inputs): 
+        def save_info(inputs) -> None: 
             games_info = []
             for gr_game_name, gr_stores_info_blocks in gr_games_info.items():
                 if not inputs[gr_game_name]:
@@ -256,6 +268,9 @@ with gr.Blocks() as games_prices:
             save_to_csv(games_info, fieldnames=games_info[0].keys(), filename='results.csv')
             gr.Info(f"Інформацію збережено у файлі results.csv")      
 
+
+    btn_add_info_block = gr.Button("Додати гру", key="btn_add")
+    progress_place = gr.Textbox("  ", show_label=False, container=False, interactive=False, key="progress_place")
     btn_check_all = gr.Button("Перевірити все", key="btn_check_all", variant='primary', size='lg')
     btn_save_urls = gr.Button("Зберегти Назви ігор та посилання", key="btn_save_urls", variant='secondary', size='md')
     btn_save_info = gr.Button("Зберегти інформацію про ціни", key="btn_save_info", variant='secondary', size='md')
