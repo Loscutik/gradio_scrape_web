@@ -1,1 +1,0 @@
-C:\Users\alena\automate_scripts\scripts\bing_click\.venv\Scripts\python.exe -m search_click

@@ -1,2 +1,0 @@
-[console_scripts]
-yt_dld = youtube_downloader:download_video
