@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68"]
+#equires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "game-price-checker"
+version = "0.1.0"
+description = "Gradio app for checking board game prices across multiple stores"
+readme = "README.md"
+authors = [
+    { name = "Loscutik" }
+]
+license = { text = "MIT" }
+requires-python = ">=3.10"
+dependencies = [
+  "gradio>=4.0",
+  "requests>=2.31",
+  "beautifulsoup4>=4.46",
+]
+
+[project.scripts]
+game-price-checker = "game_price_checker:main"
+
+[tool.setuptools]
+py-modules = ["game_price_checker"]
+packages = { find = { where = ["."] } }
+include-package-data = true
+
