@@ -243,7 +243,7 @@ def run_gradio_app() -> None:
                     urls.append(game_urls)
 
                 filename='games.csv'
-                save_to_csv(urls, fieldnames=[U_GAME_NAME, *U_STORES_NAMES.values()], filename=filename)
+                save_to_csv(urls, fieldnames=[U_GAME_NAME, *U_STORES_NAMES.values()], filename=filename, download=True)
                 gr.Info(f"Назви ігор та посилання збережено у файлі {filename}")
 
             @btn_save_info.click(inputs=gr_all_info)        
@@ -267,7 +267,7 @@ def run_gradio_app() -> None:
                     gr.Info(f"Немає інформації для збереження games.csv")
                     return
 
-                save_to_csv(games_info, fieldnames=games_info[0].keys(), filename='results.csv')
+                save_to_csv(games_info, fieldnames=games_info[0].keys(), filename='results.csv', download=True)
                 gr.Info(f"Інформацію збережено у файлі results.csv")      
 
 

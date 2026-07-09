@@ -1,6 +1,6 @@
 import logging
 
-from gradio_scrape_web.ui_gradio import run_gradio_app
+from .ui_gradio import run_gradio_app
 
 logging.basicConfig(level=logging.INFO)
 

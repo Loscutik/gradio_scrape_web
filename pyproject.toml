@@ -1,6 +1,5 @@
 [build-system]
-requires = ["setuptools>=68"]
-#equires = ["setuptools>=61.0", "wheel"]
+requires = ["setuptools>=61.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -16,14 +15,18 @@ requires-python = ">=3.10"
 dependencies = [
   "gradio>=4.0",
   "requests>=2.31",
-  "beautifulsoup4>=4.46",
+  "beautifulsoup4>=4.14.0",
 ]
 
 [project.scripts]
-game-price-checker = "game_price_checker:main"
+game-price-checker = "gradio_scrape_web.game_price_checker:main"
 
 [tool.setuptools]
-py-modules = ["game_price_checker"]
 packages = { find = { where = ["."] } }
 include-package-data = true
+
+[tool.setuptools.package-data]
+gradio_scrape_web = ["data/games.csv"]
+
+
 

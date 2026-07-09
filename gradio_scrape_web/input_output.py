@@ -1,6 +1,10 @@
 import logging
 import csv
+from importlib.resources import files
 from pathlib import Path
+import os
+import shutil
+import platform
 from urllib.parse import urlparse as up_urlparse
 
 from .consts import (
@@ -13,9 +17,11 @@ from .parsers import PARSERS
 
 logger = logging.getLogger(__name__)
 
+
 def load_urls() -> dict[str, list[dict]]:
     info_blocks: dict[str, list[dict]] = {}
-    path = Path(__file__).parent.parent / "games.csv"
+    #path = Path(__file__).parent / 'data' / "games.csv"
+    path = files("gradio_scrape_web.data") / "games.csv"
     logger.info(f"Loading URLs from {path}")
     if not path.exists():
         return {}
@@ -45,8 +51,40 @@ def load_urls() -> dict[str, list[dict]]:
     return info_blocks
 
 
-def save_to_csv(data, fieldnames, filename: str = "results.csv") -> None:
-    path = Path(__file__).parent.parent / filename
+def get_default_downloads_dir() -> Path:
+    """
+    Return path to Downloads for Windows/macOS/Linux.
+    Create it if it does not exit.
+    """
+
+    system = platform.system()
+
+    if system == "Windows":
+        # C:\Users\<USER>\Downloads
+        downloads = Path(os.environ["USERPROFILE"]) / "Downloads"
+    else:
+        # ~/Downloads для macOS/Linux
+        downloads = Path.home() / "Downloads"
+
+    downloads.mkdir(parents=True, exist_ok=True)
+    return downloads
+
+
+def save_to_csv(
+    data,
+    fieldnames,
+    filename: str = "results.csv",
+    directory: Path = Path(__file__).parent / "data",
+    download: bool = False,
+) -> Path:
+    """
+    Save CSV to directory.
+    download=True → copy the file into Downloads
+    Return path to the saved file.
+    """
+
+    directory.mkdir(parents=True, exist_ok=True)
+    path = directory / filename
 
     if path.exists():
         path.rename(path.with_suffix(path.suffix + ".bkp"))
@@ -55,6 +93,18 @@ def save_to_csv(data, fieldnames, filename: str = "results.csv") -> None:
         writer = csv.DictWriter(f, fieldnames=fieldnames)
         writer.writeheader()
         writer.writerows(data)
+
+    logger.info(f"Save {filename} to {directory.resolve()}")
+
+
+    if download:
+        destination = get_default_downloads_dir() / filename
+        destination.unlink(missing_ok=True)
+        shutil.copy2(path, destination)
+
+        logger.info(f"Copy {filename} to Downloads folder {destination.parent.resolve()}")
+    
+    return path
 
 
 Style_Methods = {

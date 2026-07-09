@@ -1,6 +1,6 @@
-from gradio_scrape_web.parsers import fetch_all
-from gradio_scrape_web.input_output import load_urls, save_to_csv
-from gradio_scrape_web.consts import *
+from .parsers import fetch_all
+from .input_output import load_urls, save_to_csv
+from .consts import *
 
 
 

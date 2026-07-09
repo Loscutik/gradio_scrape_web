@@ -1,16 +1,18 @@
 # Game Price Checker
 
-A small pet project that combines web scraping with a simple Gradio interface. It is designed to collect price information for a board game from four stores, scrape the relevant product pages, and display the results in a clean, interactive UI.
+A small pet project that combines web scraping with a simple Gradio interface. It collects price information for board games from four stores, scrapes the relevant product pages, and displays the results in a clean, interactive UI.
 
-## What it does
+## Overview
 
-- accepts a game name and store page links
-- scrapes each store page for:
-  - price
-  - availability
-  - promo status
-- shows the results in a web interface with actions to check an individual game or all games at once
-- saves game names, store links, and scraped results to CSV files
+This project helps you compare game prices across multiple online stores without manually opening each page. You can enter a game name, provide store links, and check prices, availability, and promo status directly from the app.
+
+## Features
+
+- Gradio-based web interface
+- scraping of store product pages
+- price, availability, and promo detection
+- support for checking one game or all games at once
+- CSV export for game names, links, and results
 
 ## Supported stores
 
@@ -19,30 +21,37 @@ A small pet project that combines web scraping with a simple Gradio interface. I
 - Hobymonster
 - Octopus
 
-## Features
+## Installation and usage
 
-- Gradio-based web interface
-- lightweight scraping logic with requests and BeautifulSoup
-- separate parsers for each store
-- CSV export for URLs and results
-
-## Requirements
-
-Install the required packages:
+Install the required dependencies:
 
 ```bash
 pip install gradio requests beautifulsoup4
 ```
+From the project directory, run:
 
-## Run locally
+```bash
+python game_price_checker.py
+```
+Or to install it to your python site-packages directory, from the project directory, run: 
 
-From the project directory, start the app with:
+```bash
+pip install .
+```
+and run from you bin directory:
+```bash
+game_price_checker
+```
+
+## Usage
+
+From the project directory, run:
 
 ```bash
 python game_price_checker.py
 ```
 
-This will launch a local Gradio page in your browser.
+This launches the local Gradio app in your browser.
 
 ## Project structure
 
@@ -53,5 +62,5 @@ This will launch a local Gradio page in your browser.
 
 ## Notes
 
-The project uses site-specific selectors, so it may need updates if a store changes the structure of its product pages.
+The scraper relies on store-specific page selectors, so it may need updates if a store changes the structure of its product pages.
 
