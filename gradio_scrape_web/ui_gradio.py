@@ -7,6 +7,7 @@ from .input_output import load_urls, save_to_csv, Style_Methods
 from .consts import (
     U_GAME_NAME,
     U_STORES_NAMES,
+    STORE_URLS,
     Fields
 )
 
@@ -85,7 +86,8 @@ def run_gradio_app() -> None:
                     return name_from_url
                 else:
                     return store_name
-            btn_goto.click(inputs=gr_url_game_in_store, js="function(url) { window.open(url, '_blank') }")
+            btn_goto.click(inputs=[gr_url_game_in_store, gr_store], 
+                           js="function(url) {window.open(url, '_blank') }")
 
             gr_store_info_block[Fields.URL] = gr_url_game_in_store
 

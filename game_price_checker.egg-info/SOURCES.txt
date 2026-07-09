@@ -1,0 +1,16 @@
+README.md
+pyproject.toml
+game_price_checker.egg-info/PKG-INFO
+game_price_checker.egg-info/SOURCES.txt
+game_price_checker.egg-info/dependency_links.txt
+game_price_checker.egg-info/entry_points.txt
+game_price_checker.egg-info/requires.txt
+game_price_checker.egg-info/top_level.txt
+gradio_scrape_web/__init__.py
+gradio_scrape_web/consts.py
+gradio_scrape_web/game_price_check_term.py
+gradio_scrape_web/game_price_checker.py
+gradio_scrape_web/input_output.py
+gradio_scrape_web/parsers.py
+gradio_scrape_web/ui_gradio.py
+gradio_scrape_web/data/games.csv

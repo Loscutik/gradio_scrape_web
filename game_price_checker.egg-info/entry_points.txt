@@ -1,0 +1,2 @@
+[console_scripts]
+game-price-checker = gradio_scrape_web.game_price_checker:main
