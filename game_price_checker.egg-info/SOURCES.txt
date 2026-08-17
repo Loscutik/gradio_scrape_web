@@ -14,3 +14,4 @@ gradio_scrape_web/input_output.py
 gradio_scrape_web/parsers.py
 gradio_scrape_web/ui_gradio.py
 gradio_scrape_web/data/games.csv
+tests/test_parsers.py

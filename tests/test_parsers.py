@@ -16,6 +16,7 @@ from gradio_scrape_web.parsers import (
     parse_hobymonster,
     parse_lelekan,
     parse_octopus,
+    parse_desktopgames,
 )
 
 
@@ -119,6 +120,28 @@ class TestParsers(unittest.TestCase):
         result = parse_octopus("https://octopus.ua/product/123")
 
         self.assertEqual(result, ("Octopus Game", 899.0, False, False))
+
+
+    def test_parse_descktopgames_without_promo(self):
+        url = "https://desktopgames.com.ua/ua/land-vs-sea-ua.html"
+
+        result = parse_desktopgames(url)
+
+        self.assertEqual(result, ("Суша Проти Моря (Land vs Sea)", 1249.0, True, False))
+
+    def test_parse_descktopgames_with_promo(self):
+        url = "https://desktopgames.com.ua/ua/hungry-monkey-ua-geekach.html"
+
+        result = parse_desktopgames(url)
+
+        self.assertEqual(result, ("Голодна Мавпа (Hungry Monkey)", 347.0, True, True))
+
+    def test_parse_descktopgames_no_available(self):
+        url = "https://desktopgames.com.ua/ua/muza.html"
+
+        result = parse_desktopgames(url)
+
+        self.assertEqual(result, ("Муза (Muse)", 0.0, False, False))
 
     @patch("gradio_scrape_web.parsers.parse_lelekan")
     def test_fetch_game_from_store_uses_parser(self, mock_parse):

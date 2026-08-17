@@ -1,1 +1,3 @@
+build
 gradio_scrape_web
+tests

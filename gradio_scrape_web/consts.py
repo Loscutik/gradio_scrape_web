@@ -7,6 +7,7 @@ class Store(StrEnum):
     GAVIAL = "gavial"
     HOBYMONSTER = "hobymonster"
     OCTOPUS = "octopus"
+    DESKTOPGAMES = "desktopgames"
 
 U_GAME_NAME = "Назва гри"
 U_STORES_NAMES = {
@@ -14,6 +15,7 @@ U_STORES_NAMES = {
     Store.GAVIAL: "Ґавіал",
     Store.HOBYMONSTER: "Хобімонстр",
     Store.OCTOPUS: "Октопус",
+    Store.DESKTOPGAMES: "Ігромаг",
 }
 
 STORE_URLS = {
@@ -21,6 +23,8 @@ STORE_URLS = {
     Store.GAVIAL: "gavial.com.ua",
     Store.HOBYMONSTER: "hobymonster.com.ua",
     Store.OCTOPUS: "octopus.in.ua",
+    Store.DESKTOPGAMES: "desktopgames.com.ua",
+
 }
 
 class Fields(StrEnum):

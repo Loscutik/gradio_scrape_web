@@ -155,6 +155,39 @@ def parse_octopus(url: str):
     return name, price, available, promo_active
 
 
+def parse_desktopgames(url: str):
+    r = request_and_validate(url, api_scrape=True)
+    soup = BeautifulSoup(r.text, "html.parser")
+
+    card = soup.find("div", class_="view")
+    if not card:
+        logger.warning("⚠️ Не вдалося знайти картку товару на %s", url)
+        return None, None, None, None
+
+    name = card.find("h1").get_text(strip=True).removeprefix("Настільна гра ")
+
+    card = card.find("div", class_="detail-tool")
+    if not card:
+        logger.warning("⚠️ Не вдалося знайти картку товару на %s", url)
+        return None, None, None, None
+
+    not_available_tag = card.find("div", class_="not_available")
+
+    if not not_available_tag:
+        available = True 
+
+        price_tag = card.find("div", class_="price")
+        price = extract_price(price_tag.get_text(strip=True)) if price_tag else None
+        promo_tag = card.find("s")
+        promo_active = promo_tag is not None
+
+    else:
+        price = 0 
+        available = promo_active = False 
+
+    return name, price, available, promo_active
+
+
 # -----------------------------
 #  МАПІНГ МАГАЗИН → ПАРСЕР
 # -----------------------------
@@ -164,6 +197,7 @@ PARSERS = {
     Store.GAVIAL: parse_gavial,
     Store.HOBYMONSTER: parse_hobymonster,
     Store.OCTOPUS: parse_octopus,
+    Store.DESKTOPGAMES: parse_desktopgames,
 }
 
 
@@ -179,6 +213,7 @@ def fetch_game_from_store(game_name: str | None = None, url: str | None = None) 
     
     store = get_store_name_from_url(url)
     if store not in PARSERS:
+        logger.warning("⚠️ Магазин '%s' не підтримується. Можливо помилка у посиланні на сторінку гри: %s", store, url[:20])
         raise ValueError(
             f"⚠️ Магазин '{store}' не підтримується. "
             f"Можливо помилка у посиланні на сторінку гри: {url[:20]}... \n"
@@ -207,7 +242,7 @@ def fetch_game(game_name: str, urls: Iterable) -> tuple[list[GameInfo], list[str
         try:
             results.append(fetch_game_from_store(game_name, url))
         except Exception as e:
-            print(f"Error fetching game from {url}: {e}")
+            logger.warning(f"Error while fetching game from {url}: {e}")
             errors.append(e)
             results.append({Fields.GAME: game_name, 
                             Fields.STORE: "Error", 
@@ -223,7 +258,7 @@ def fetch_all(references_to_games: dict[dict]) -> tuple[list[GameInfo], list[str
     results = []
     errors = []
     for game, stores_urls in references_to_games.items():
-        print(f"🔍 Перевіряємо '{game}'...")
+        logger.info(f"🔍 Перевіряємо '{game}'...")
         game_results, game_errors = fetch_game(game, stores_urls)
         results.extend(game_results)
         errors.extend(game_errors)

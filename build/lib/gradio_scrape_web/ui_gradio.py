@@ -1,5 +1,7 @@
 # Use scrape.do API to fetch the page content. Check liimigs at https://dashboard.scrape.do/overview (4pidpysok)
 
+import re
+
 import gradio as gr
 
 from .parsers import PARSERS, get_store_name_from_url, fetch_game_from_store
@@ -7,22 +9,31 @@ from .input_output import load_urls, save_to_csv, Style_Methods
 from .consts import (
     U_GAME_NAME,
     U_STORES_NAMES,
-    STORE_URLS,
     Fields
 )
+
+
+def split_string_on_delimiters(text: str) -> list[str]:
+    """Split text on whitespace and punctuation delimiters."""
+    return [token for token in re.split(r"[^\w]+", text, flags=re.UNICODE) if len(token)>2]
 
 
 def validate_game_names(checking_name: str, gotten_name: str | None, url: str) -> None:
     if not gotten_name:
         return
-    words = checking_name.split()
-    mismatches = sum(1 for w in words if w not in gotten_name)
-    if mismatches * 100.0 / len(words) > 70: 
+    squeeze_checking_name = ''.join(split_string_on_delimiters(checking_name)).lower()
+    squeeze_cgotten_name = ''.join(split_string_on_delimiters(gotten_name)).lower()
+    if not  squeeze_checking_name in squeeze_cgotten_name: 
         gr.Warning(
             f'⚠️ Назва гри за посиланням "{url}" не відповідає назві, що перевіряється \n\n'
             f"Назва за посиланням: \n\n {gotten_name} \n\n Перевіряється: \n\n {checking_name}",
             duration=15,
         )
+    # from difflib import SequenceMatcher
+
+    # ratio = SequenceMatcher(None, checking_name.lower(), gotten_name.lower()).ratio()
+    # if ratio < 0.3:
+    #     gr.Warning(...)
 
 
 def run_gradio_app() -> None:

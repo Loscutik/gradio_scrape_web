@@ -1,4 +1,5 @@
 # Game Price Checker
+v 1.0.0
 
 A small pet project that combines web scraping with a simple Gradio interface. It collects price information for board games from four stores, scrapes the relevant product pages, and displays the results in a clean, interactive UI.
 
