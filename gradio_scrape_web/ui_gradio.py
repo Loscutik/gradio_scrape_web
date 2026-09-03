@@ -4,11 +4,12 @@ import re
 
 import gradio as gr
 
-from .parsers import PARSERS, get_store_name_from_url, fetch_game_from_store
+from .parsers import PARSERS, get_store_from_url, fetch_game_from_store
 from .input_output import load_urls, save_to_csv, Style_Methods
 from .consts import (
     U_GAME_NAME,
     U_STORES_NAMES,
+    STORE_URLS,
     Fields
 )
 
@@ -86,19 +87,22 @@ def run_gradio_app() -> None:
             with gr.Row(variant="compact", elem_classes='store_line'):
                 gr_store = gr.Markdown(value=store_name, elem_classes="store_name", min_width=200)
                 gr_store_info_block[Fields.STORE] = gr_store
+                gr_store_url = gr.Markdown(value=f"https://{STORE_URLS[store_name]}", visible=False)
                 for key in Fields.financial_fields():
                     gr_store_info_block[key] = gr.Markdown(value=store_info_block[key], elem_classes="found_info")
 
             btn_goto = gr.Button("☞", scale=1, variant="secondary", size="sm", min_width=20)
             gr_url_game_in_store = gr.Textbox(value=store_info_block[Fields.URL], label="Посилання на сторінку з грою", interactive=True, buttons=["copy", btn_goto])
-            @gr_url_game_in_store.change( inputs=[gr_url_game_in_store, gr_store], outputs=gr_store) # change the store title Markdown
-            def url_to_store_name(url, store_name):
-                if name_from_url:=get_store_name_from_url(url):
-                    return name_from_url
+            @gr_url_game_in_store.change( inputs=[gr_url_game_in_store, gr_store, gr_store_url], outputs=[gr_store, gr_store_url]) # change the store title Markdown
+            def url_to_store_name(url, store_name, store_url):
+                name_from_url, store_url_from_url = get_store_from_url(url)
+                if name_from_url and name_from_url != store_name:
+                    return name_from_url, store_url_from_url
                 else:
-                    return store_name
-            btn_goto.click(inputs=[gr_url_game_in_store, gr_store], 
-                           js="function(url) {window.open(url, '_blank') }")
+                    return store_name, store_url
+            btn_goto.click(inputs=[gr_url_game_in_store, gr_store_url], 
+                           js="function(url, main_url) {if (url=='') {url=main_url;} window.open(url, '_blank') }"
+                           )
 
             gr_store_info_block[Fields.URL] = gr_url_game_in_store
 
@@ -244,7 +248,7 @@ def run_gradio_app() -> None:
                         url = inputs[gr_info_block[Fields.URL]]
                         if not url: 
                             continue
-                        store_name = get_store_name_from_url(url)
+                        store_name = get_store_from_url(url)
                         if store_name not in PARSERS:
                             raise gr.Error(f"⚠️ Магазин '{store_name}' не підтримується. Можливо помилка у посиланні на сторінку гри: {url[:20]}... \nПідтримувані магазини: {list(PARSERS.keys())}\n")
 

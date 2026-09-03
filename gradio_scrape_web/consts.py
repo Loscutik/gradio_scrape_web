@@ -30,6 +30,7 @@ STORE_URLS = {
 class Fields(StrEnum):
     GAME = "game"
     STORE = "store"
+    STORE_URL = "store_url"
     NAME_IN_STORE = "name_in_store"
     PRICE = "price"
     AVAILABILITY = "availability"

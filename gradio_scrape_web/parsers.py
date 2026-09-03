@@ -2,7 +2,7 @@ import logging
 import re
 import requests
 from typing import Iterable
-from urllib.parse import quote as up_quote, urlparse as up_urlparse
+from urllib.parse import quote as up_quote, urlparse as up_urlparse, urlunparse as up_urlunparse
 
 from bs4 import BeautifulSoup
 
@@ -13,16 +13,16 @@ logger = logging.getLogger(__name__)
 HEADERS = {"User-Agent": "Mozilla/5.0"}
 
 
-def get_store_name_from_url(url: str) -> str:
+def get_store_from_url(url: str) -> tuple[str,str]:
     """
     returns a site's name or an empty string
     """
-    netloc = up_urlparse(url).netloc
-    domains = netloc.split('.')
+    url_parsed = up_urlparse(url)
+    domains = url_parsed.netloc.split('.')
     # Remove www. if it exists
     if domains[0] == "www":
-        return domains[1]
-    return domains[0]
+        return domains[1], up_urlunparse((url_parsed.scheme, url_parsed.netloc, '', '' ,'', ''))
+    return domains[0], up_urlunparse((url_parsed.scheme, url_parsed.netloc, '', '' ,'', ''))
 
 
 def extract_price(text: str|None) -> float | str:
@@ -211,7 +211,7 @@ def fetch_game_from_store(game_name: str | None = None, url: str | None = None) 
         res[Fields.GAME] = game_name
         return res
     
-    store = get_store_name_from_url(url)
+    store, _ = get_store_from_url(url)
     if store not in PARSERS:
         logger.warning("⚠️ Магазин '%s' не підтримується. Можливо помилка у посиланні на сторінку гри: %s", store, url[:20])
         raise ValueError(

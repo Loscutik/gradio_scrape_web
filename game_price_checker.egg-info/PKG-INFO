@@ -1,6 +1,6 @@
 Metadata-Version: 2.4
 Name: game-price-checker
-Version: 0.1.0
+Version: 1.0.0
 Summary: Gradio app for checking board game prices across multiple stores
 Author: Loscutik
 License: MIT
@@ -11,6 +11,7 @@ Requires-Dist: requests>=2.31
 Requires-Dist: beautifulsoup4>=4.14.0
 
 # Game Price Checker
+v 1.0.0
 
 A small pet project that combines web scraping with a simple Gradio interface. It collects price information for board games from four stores, scrapes the relevant product pages, and displays the results in a clean, interactive UI.
 
